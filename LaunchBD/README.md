@@ -1,37 +1,107 @@
 # LaunchBD Frontend
 
-LaunchBD V1 frontend built with Next.js App Router, React, JavaScript and CSS.
+The frontend of **LaunchBD V1**, a product discovery platform built with Next.js, React, JavaScript, and CSS.
+
+Users can discover products, explore categories, search for products, view product details, submit their own products, and vote for products they like.
+
+## Technology Stack
+
+- **Next.js** – App Router
+- **React** – UI components
+- **JavaScript** – Application logic
+- **CSS** – Styling
+- **Go REST API** – Backend integration
 
 ## Requirements
-- Node.js 20.9+
+
+- Node.js 20.9 or later
 - LaunchBD Go API running at `http://localhost:8080`
 
-## Run locally
-1. Extract this ZIP.
-2. Open the project folder in a terminal.
-3. Run `npm install`
-4. Copy `.env.example` to `.env.local` (default backend URL is already configured).
-5. Run `npm run dev`
-6. Open http://localhost:3000
+## Getting Started
 
-## Backend integration
-The frontend uses a same-origin Next.js API proxy at `/api/backend/*`. This forwards requests to the Go backend configured by `BACKEND_API_URL`, so browser CORS is not required for local development.
+1. Clone the repository:
 
-Connected V1 endpoints:
-- `GET /api/v1/categories`
-- `GET /api/v1/products?page=&limit=&category_id=&sort=`
-- `GET /api/v1/products/search?q=&category_id=&page=&limit=&sort=`
-- `GET /api/v1/products/{slug}`
-- `POST /api/v1/products`
-- `GET /api/v1/leaderboard?page=&limit=`
-- `POST /api/v1/products/{id}/votes`
+   `git clone YOUR_REPOSITORY_URL`
 
-Product submission payload:
-`name, website_url, tagline, description, logo_url, category_id, creator_name, social_link`
+2. Open the frontend project folder:
 
-Vote payload:
-`voter_id`
+   `cd LaunchBD`
 
-Anonymous voter ID is generated once and stored in the visitor's browser localStorage. It is not a user account.
+3. Install dependencies:
 
-If your Go API uses a different host/port, update `BACKEND_API_URL` in `.env.local`.
+   `npm install`
+
+4. Create your local environment file by copying `.env.example` to `.env.local`.
+
+5. Start the development server:
+
+   `npm run dev`
+
+6. Open your browser:
+
+   `http://localhost:3000`
+
+## Backend Integration
+
+The frontend communicates with the Go backend through a same-origin Next.js API proxy.
+
+**Proxy path:** `/api/backend/*`
+
+The proxy forwards requests to the Go API using the `BACKEND_API_URL` environment variable.
+
+For local development, the default backend URL is:
+
+`http://localhost:8080`
+
+This approach avoids browser CORS requirements during local development.
+
+## Connected API Endpoints
+
+| Method | Endpoint                      | Purpose                                  |
+| ------ | ----------------------------- | ---------------------------------------- |
+| GET    | `/api/v1/categories`          | Get product categories                   |
+| GET    | `/api/v1/products`            | Get products with pagination and filters |
+| GET    | `/api/v1/products/search`     | Search products                          |
+| GET    | `/api/v1/products/{slug}`     | Get product details                      |
+| POST   | `/api/v1/products`            | Submit a product                         |
+| GET    | `/api/v1/leaderboard`         | Get popular products                     |
+| POST   | `/api/v1/products/{id}/votes` | Vote for a product                       |
+
+## Product Submission
+
+The frontend submits the following product information to the backend:
+
+- Product name
+- Website URL
+- Tagline
+- Description
+- Product image URL
+- Category ID
+- Creator name
+- Optional social profile URL
+
+The product image is uploaded to the backend first. The returned image URL is then included in the product submission.
+
+## Voting System
+
+LaunchBD supports anonymous voting.
+
+A unique voter ID is generated once and stored in the visitor's browser using `localStorage`.
+
+Visitors do not need to create an account to vote. The voter ID is sent to the backend with each vote request.
+
+## Environment Configuration
+
+If your Go API uses a different host or port, update `BACKEND_API_URL` in `.env.local`.
+
+Do not commit `.env.local` or other files containing private environment variables.
+
+## Project Status
+
+**Version:** V1
+
+**Status:** In Development
+
+---
+
+Part of the LaunchBD project.
