@@ -1,0 +1,4 @@
+
+DROP TABLE IF EXISTS votes;
+DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS categories;
