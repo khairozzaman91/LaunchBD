@@ -3,11 +3,19 @@ const API = "/api/backend/api/v1";
 const cache = new Map();
 const pending = new Map();
 
+let cacheVersion = 0;
+
 function getCacheTime(path) {
   if (path.startsWith("/categories")) return 5 * 60 * 1000;
   if (path.startsWith("/products/search")) return 15 * 1000;
   if (path.startsWith("/products")) return 30 * 1000;
   return 0;
+}
+
+function clearCache() {
+  cacheVersion++;
+  cache.clear();
+  pending.clear();
 }
 
 export async function apiRequest(path, options = {}) {
@@ -44,6 +52,8 @@ export async function apiRequest(path, options = {}) {
     }
   }
 
+  const requestVersion = cacheVersion;
+
   const request = (async () => {
     const response = await fetch(`${API}${path}`, {
       ...options,
@@ -71,7 +81,7 @@ export async function apiRequest(path, options = {}) {
       throw error;
     }
 
-    if (cacheTime > 0) {
+    if (cacheTime > 0 && requestVersion === cacheVersion) {
       cache.set(cacheKey, {
         data: payload,
         time: Date.now(),
@@ -88,12 +98,12 @@ export async function apiRequest(path, options = {}) {
   try {
     return await request;
   } finally {
-    if (cacheTime > 0) {
+    if (cacheTime > 0 && pending.get(cacheKey) === request) {
       pending.delete(cacheKey);
     }
 
     if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-      cache.clear();
+      clearCache();
     }
   }
 }

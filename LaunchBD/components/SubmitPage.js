@@ -37,10 +37,24 @@ export default function SubmitPage() {
   const [preview, setPreview] = useState("");
 
   useEffect(() => {
+    let active = true;
+
     apiRequest("/categories")
       .then(unwrapList)
-      .then(setCategories)
-      .catch((e) => setError(e.message));
+      .then((data) => {
+        if (active) {
+          setCategories(data);
+        }
+      })
+      .catch((e) => {
+        if (active) {
+          setError(e.message);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -336,7 +350,7 @@ export default function SubmitPage() {
             </label>
 
             <label className="field">
-              <span>Social Profile URL </span>
+              <span>Social Profile URL (Optional)</span>
               <input
                 name="social_link"
                 type="url"
