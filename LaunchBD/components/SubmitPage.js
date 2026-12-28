@@ -24,7 +24,7 @@ const initial = {
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MIN_DESCRIPTION_LENGTH = 30;
-const MAX_DESCRIPTION_LENGTH = 15000;
+const MAX_DESCRIPTION_LENGTH = 5000;
 
 export default function SubmitPage() {
   const [form, setForm] = useState(initial);
@@ -107,6 +107,11 @@ export default function SubmitPage() {
       setError(
         `Description cannot exceed ${MAX_DESCRIPTION_LENGTH} characters.`,
       );
+      return;
+    }
+
+    if (!image) {
+      setError("Please choose a product logo.");
       return;
     }
 
@@ -252,7 +257,7 @@ export default function SubmitPage() {
               />
 
               <small className="muted">
-                Minimum 30 characters. Maximum 2,000 characters.{" "}
+                Minimum 30 characters. Maximum 5,000 characters.{" "}
                 {form.description.length}/{MAX_DESCRIPTION_LENGTH}
               </small>
             </label>
@@ -275,7 +280,7 @@ export default function SubmitPage() {
             </label>
 
             <div className="field">
-              <span>Product logo</span>
+              <span>Product logo *</span>
 
               <label
                 className="btn btn-secondary"

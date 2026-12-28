@@ -1,5 +1,5 @@
 const BACKEND = (
-  process.env.BACKEND_API_URL || "http://localhost:8080"
+  process.env.BACKEND_API_URL || "https://launchbd.onrender.com"
 ).replace(/\/$/, "");
 
 async function proxy(request, context) {
