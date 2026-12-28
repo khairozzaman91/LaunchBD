@@ -61,8 +61,8 @@ export async function apiRequest(path, options = {}) {
       cache: "no-store",
     });
 
-    let payload = null;
     const raw = await response.text();
+    let payload = null;
 
     try {
       payload = raw ? JSON.parse(raw) : null;
