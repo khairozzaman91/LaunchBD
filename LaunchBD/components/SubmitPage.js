@@ -110,11 +110,6 @@ export default function SubmitPage() {
       return;
     }
 
-    if (!image) {
-      setError("Please choose a product logo.");
-      return;
-    }
-
     setLoading(true);
 
     try {
@@ -280,7 +275,7 @@ export default function SubmitPage() {
             </label>
 
             <div className="field">
-              <span>Product logo *</span>
+              <span>Product logo (Optional)</span>
 
               <label
                 className="btn btn-secondary"
@@ -304,11 +299,14 @@ export default function SubmitPage() {
                     src={preview}
                     alt="Product logo preview"
                     style={{
-                      width: "120px",
-                      height: "120px",
+                      width: "150px",
+                      height: "150px",
                       objectFit: "contain",
-                      borderRadius: "12px",
+                      objectPosition: "center",
+                      padding: "10px",
+                      borderRadius: "14px",
                       border: "1px solid #ddd",
+                      background: "#fff",
                     }}
                   />
 
@@ -338,7 +336,7 @@ export default function SubmitPage() {
             </label>
 
             <label className="field">
-              <span>Social Profile URL (Optional)</span>
+              <span>Social Profile URL </span>
               <input
                 name="social_link"
                 type="url"

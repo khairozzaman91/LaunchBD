@@ -1,10 +1,20 @@
-
 const API = "/api/backend/api/v1";
 
+const cache = new Map();
+const pending = new Map();
+
+function getCacheTime(path) {
+  if (path.startsWith("/categories")) return 5 * 60 * 1000;
+  if (path.startsWith("/products/search")) return 15 * 1000;
+  if (path.startsWith("/products")) return 30 * 1000;
+  return 0;
+}
+
 export async function apiRequest(path, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+
   const isFormData =
-    typeof FormData !== "undefined" &&
-    options.body instanceof FormData;
+    typeof FormData !== "undefined" && options.body instanceof FormData;
 
   const headers = {
     ...(!isFormData && options.body
@@ -13,33 +23,79 @@ export async function apiRequest(path, options = {}) {
     ...options.headers,
   };
 
-  const response = await fetch(`${API}${path}`, {
-    ...options,
-    headers,
-    cache: "no-store",
-  });
+  const canCache =
+    method === "GET" &&
+    !options.body &&
+    !headers.Authorization &&
+    !headers.authorization;
 
-  let payload = null;
-  const raw = await response.text();
+  const cacheTime = canCache ? getCacheTime(path) : 0;
+  const cacheKey = path;
+
+  if (cacheTime > 0) {
+    const cached = cache.get(cacheKey);
+
+    if (cached && Date.now() - cached.time < cacheTime) {
+      return cached.data;
+    }
+
+    if (pending.has(cacheKey)) {
+      return pending.get(cacheKey);
+    }
+  }
+
+  const request = (async () => {
+    const response = await fetch(`${API}${path}`, {
+      ...options,
+      headers,
+      cache: "no-store",
+    });
+
+    let payload = null;
+    const raw = await response.text();
+
+    try {
+      payload = raw ? JSON.parse(raw) : null;
+    } catch {
+      payload = raw;
+    }
+
+    if (!response.ok) {
+      const message =
+        payload?.error ||
+        payload?.message ||
+        `Request failed (${response.status})`;
+
+      const error = new Error(message);
+      error.status = response.status;
+      throw error;
+    }
+
+    if (cacheTime > 0) {
+      cache.set(cacheKey, {
+        data: payload,
+        time: Date.now(),
+      });
+    }
+
+    return payload;
+  })();
+
+  if (cacheTime > 0) {
+    pending.set(cacheKey, request);
+  }
 
   try {
-    payload = raw ? JSON.parse(raw) : null;
-  } catch {
-    payload = raw;
+    return await request;
+  } finally {
+    if (cacheTime > 0) {
+      pending.delete(cacheKey);
+    }
+
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+      cache.clear();
+    }
   }
-
-  if (!response.ok) {
-    const message =
-      payload?.error ||
-      payload?.message ||
-      `Request failed (${response.status})`;
-
-    const error = new Error(message);
-    error.status = response.status;
-    throw error;
-  }
-
-  return payload;
 }
 
 export function unwrapList(payload) {
@@ -102,15 +158,18 @@ export function paginationInfo(
   payload,
   fallbackPage = 1,
   fallbackLimit = 9,
-  fallbackTotal = 0
+  fallbackTotal = 0,
 ) {
-  const p = payload?.pagination || payload?.meta || payload?.data?.pagination || {};
+  const p =
+    payload?.pagination || payload?.meta || payload?.data?.pagination || {};
 
   return {
     page: Number(p.page ?? payload?.page ?? fallbackPage),
     limit: Number(p.limit ?? payload?.limit ?? fallbackLimit),
     total: Number(p.total ?? p.total_items ?? payload?.total ?? fallbackTotal),
-    totalPages: Number(p.total_pages ?? p.totalPages ?? payload?.total_pages ?? 1),
+    totalPages: Number(
+      p.total_pages ?? p.totalPages ?? payload?.total_pages ?? 1,
+    ),
   };
 }
 

@@ -37,13 +37,25 @@ export default function ExplorePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Load categories
   useEffect(() => {
+    let active = true;
+
     apiRequest("/categories")
       .then(unwrapList)
-      .then(setCategories)
+      .then((data) => {
+        if (active) {
+          setCategories(data);
+        }
+      })
       .catch(() => {});
+
+    return () => {
+      active = false;
+    };
   }, []);
 
+  // Load and filter products
   useEffect(() => {
     let active = true;
 
@@ -60,9 +72,11 @@ export default function ExplorePage() {
       query.set("category_id", category);
     }
 
+    const searchTerm = term.trim();
+
     const path =
-      term.trim().length >= 2
-        ? `/products/search?q=${encodeURIComponent(term.trim())}&${query}`
+      searchTerm.length >= 2
+        ? `/products/search?q=${encodeURIComponent(searchTerm)}&${query}`
         : `/products?${query}`;
 
     apiRequest(path)
@@ -81,7 +95,9 @@ export default function ExplorePage() {
         setProducts([]);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       });
 
     return () => {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Search, ChevronLeft, ChevronRight } from "lucide-react";
 
 import {
@@ -18,6 +19,8 @@ import EmptyState from "@/components/EmptyState";
 const PAGE_SIZE = 15;
 
 export default function HomePage() {
+  const router = useRouter();
+
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
 
@@ -32,13 +35,23 @@ export default function HomePage() {
 
   // Load categories
   useEffect(() => {
+    let cancelled = false;
+
     apiRequest("/categories")
       .then((response) => {
-        setCategories(unwrapList(response));
+        if (!cancelled) {
+          setCategories(unwrapList(response));
+        }
       })
       .catch((e) => {
-        setError(e.message || "Could not load categories.");
+        if (!cancelled) {
+          setError(e.message || "Could not load categories.");
+        }
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Load products whenever tab or page changes
@@ -59,6 +72,9 @@ export default function HomePage() {
         }
 
         const response = await apiRequest(endpoint);
+
+        if (cancelled) return;
+
         const list = unwrapList(response);
         const pagination = paginationInfo(
           response,
@@ -67,10 +83,8 @@ export default function HomePage() {
           list.length,
         );
 
-        if (!cancelled) {
-          setProducts(list);
-          setTotalPages(Math.max(1, pagination.totalPages));
-        }
+        setProducts(list);
+        setTotalPages(Math.max(1, pagination.totalPages));
       } catch (e) {
         if (!cancelled) {
           setError(e.message || "Could not load products.");
@@ -96,9 +110,7 @@ export default function HomePage() {
 
     const query = searchTerm.trim();
 
-    window.location.href = query
-      ? `/explore?q=${encodeURIComponent(query)}`
-      : "/explore";
+    router.push(query ? `/explore?q=${encodeURIComponent(query)}` : "/explore");
   }
 
   function handleTabChange(tab) {

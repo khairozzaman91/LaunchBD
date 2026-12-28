@@ -814,11 +814,12 @@ p {
 ========================= */
 
 .submit-form {
-  max-width: 800px;
+  width: 100%;
+  max-width: 960px;
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 28px;
+  padding: 34px;
   margin: 0 auto;
   box-shadow: var(--shadow);
 }
@@ -1925,5 +1926,30 @@ p {
     width: 64px;
     height: 64px;
     min-width: 64px;
+  }
+}
+
+.product-card {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.product-card:hover {
+  background-color: #f2fcfb;
+  border-color: #b8e4dc;
+  box-shadow: 0 6px 18px rgba(16, 42, 67, 0.07);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card {
+    transition: none;
+  }
+
+  .product-card:hover {
+    transform: none;
   }
 }
