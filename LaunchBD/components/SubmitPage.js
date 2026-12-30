@@ -289,7 +289,7 @@ export default function SubmitPage() {
             </label>
 
             <div className="field">
-              <span>Product logo (Optional)</span>
+              <span>Product logo (*)</span>
 
               <label
                 className="btn btn-secondary"
@@ -350,7 +350,7 @@ export default function SubmitPage() {
             </label>
 
             <label className="field">
-              <span>Social Profile URL (Optional)</span>
+              <span>User Profile URL (*)</span>
               <input
                 name="social_link"
                 type="url"
