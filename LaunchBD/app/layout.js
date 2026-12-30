@@ -9,6 +9,9 @@ export const metadata = {
   },
   description:
     "Discover useful products, explore fresh ideas, and support the makers building tomorrow.",
+  verification: {
+    google: "7V7R_EKjQQ81riV5nA1yq65bGDX9J5gDbnf2cIRbW2I",
+  },
 };
 
 export default function RootLayout({ children }) {
