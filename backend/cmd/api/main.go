@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/joho/godotenv"
 
@@ -55,6 +56,7 @@ func main() {
 	uploadHandler := handler.NewUploadHandler(supabaseStorage)
 
 	// HTTP Server
+
 	server := &http.Server{
 		Addr: cfg.Address,
 		Handler: routes.Setup(
@@ -63,6 +65,9 @@ func main() {
 			voteHandler,
 			uploadHandler,
 		),
+		ReadTimeout:  30 * time.Second,
+		WriteTimeout: 90 * time.Second,
+		IdleTimeout:  120 * time.Second,
 	}
 
 	log.Printf("LaunchBD API starting on %s", cfg.Address)

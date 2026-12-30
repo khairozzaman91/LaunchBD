@@ -20,7 +20,7 @@ func NewSupabaseStorage(baseURL, apiKey string) *SupabaseStorage {
 		BaseURL: strings.TrimRight(baseURL, "/"),
 		APIKey:  apiKey,
 		Client: &http.Client{
-			Timeout: 30 * time.Second,
+			Timeout: 60 * time.Second,
 		},
 	}
 }

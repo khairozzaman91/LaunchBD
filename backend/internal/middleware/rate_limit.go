@@ -83,15 +83,6 @@ func RateLimit(next http.Handler) http.Handler {
 	})
 }
 
-func clientIP(r *http.Request) string {
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-
-	return host
-}
-
 func itoa(value int) string {
 	if value == 0 {
 		return "0"
@@ -107,4 +98,16 @@ func itoa(value int) string {
 	}
 
 	return string(result[i:])
+}
+func clientIP(r *http.Request) string {
+	if ip := net.ParseIP(r.Header.Get("X-Client-IP")); ip != nil {
+		return ip.String()
+	}
+
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+
+	return host
 }

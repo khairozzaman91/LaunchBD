@@ -10,7 +10,7 @@ import (
 	"launchbd/internal/storage"
 )
 
-const maxImageSize = 5 << 20 // 2 MB
+const maxImageSize = 5 << 20 // 5 MB
 
 type UploadHandler struct {
 	Storage *storage.SupabaseStorage
@@ -26,7 +26,7 @@ func (h *UploadHandler) UploadProductImage(w http.ResponseWriter, r *http.Reques
 	r.Body = http.MaxBytesReader(w, r.Body, maxImageSize)
 
 	if err := r.ParseMultipartForm(maxImageSize); err != nil {
-		ErrorJSON(w, http.StatusBadRequest, "Image must be smaller than 2 MB")
+		ErrorJSON(w, http.StatusBadRequest, "Image must be smaller than 5 MB")
 		return
 	}
 
